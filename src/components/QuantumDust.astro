@@ -1,0 +1,45 @@
+---
+const motes = Array.from({ length: 60 }, (_, i) => ({
+  left: (32 + (i * 37.53) % 68).toFixed(2) + '%',
+  top: (3 + (i * 23.71) % 103).toFixed(2) + '%',
+  width: (i % 5 === 0 ? 5 : 1.5 + i % 3) + 'px',
+  animationDuration: (5 + (i * 7) % 8) + 's',
+  animationDelay: (-(i * 1.79 % 11)).toFixed(2) + 's',
+  '--drift': (i % 4 < 2 ? 1 : -1) * (12 + i % 37) + 'px',
+}));
+---
+<div class="gn-dust" aria-hidden="true">
+  {motes.map(style => <i style={style} />)}
+</div>
+<style>
+  .gn-dust {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 30% 65% at 78% 95%, #00ffba26, transparent);
+  }
+  i {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #eaffff;
+    color: #20ffd1;
+    box-shadow: 0 0 4px 1px currentColor, 0 0 12px 3px currentColor;
+    opacity: .65;
+  }
+  i:nth-child(4n) { color: #70bdff; }
+  i:nth-child(5n) { border-radius: 0 75%; aspect-ratio: 1.6; rotate: -38deg; }
+  @media (prefers-reduced-motion: no-preference) {
+    i { animation-name: disperse; animation-iteration-count: infinite; animation-timing-function: linear; }
+  }
+  @keyframes disperse {
+    0% { transform: translate(0, 38px) scale(.35); opacity: 0; }
+    30% { opacity: .85; }
+    55% { transform: translate(calc(var(--drift) * .7), -5px) scale(1); opacity: .78; }
+    72% { opacity: .95; }
+    100% { transform: translate(var(--drift), -64px) scale(.45); opacity: 0; }
+  }
+  @media (max-width: 720px) {
+    i:nth-child(even) { display: none; }
+  }
+</style>

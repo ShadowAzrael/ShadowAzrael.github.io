@@ -39,14 +39,14 @@ function isActive(href: string, path: string): boolean {
         type="button"
         class="glass-btn search-trigger"
         data-cmd-open
-        aria-label="搜索（⌘K）"
+        aria-label="搜索"
       >
         <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
           <circle cx="7" cy="7" r="4.5" />
           <path d="M10.5 10.5L13.75 13.75" stroke-linecap="round" />
         </svg>
         <span class="search-label">搜索</span>
-        <span class="kbd-hint" aria-hidden="true">⌘K</span>
+        <span class="kbd-hint" aria-hidden="true">Ctrl K</span>
       </button>
 
       <button
@@ -82,3 +82,13 @@ function isActive(href: string, path: string): boolean {
     display: block;
   }
 </style>
+
+<script>
+  const search = document.querySelector('.search-trigger');
+  const hint = search?.querySelector('.kbd-hint');
+  if (search && hint) {
+    const key = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
+    hint.textContent = key;
+    search.setAttribute('aria-label', '搜索（' + key + '）');
+  }
+</script>

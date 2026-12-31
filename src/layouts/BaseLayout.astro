@@ -20,7 +20,7 @@ const {
   ogType = 'website',
 } = Astro.props;
 
-const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} · ${SITE.subtitle}`;
+const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} · AI Agent 工程笔记`;
 const currentPath = Astro.url.pathname;
 const canonicalUrl = new URL(currentPath, SITE.url).href;
 ---
@@ -37,6 +37,7 @@ const canonicalUrl = new URL(currentPath, SITE.url).href;
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL("/images/els-qant-banner.jpg", SITE.url).href} />
     <meta property="og:url" content={canonicalUrl} />
     <script is:inline>
       (() => {

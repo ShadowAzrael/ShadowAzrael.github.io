@@ -1,19 +1,11 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import SegmentedFilter from '@/components/SegmentedFilter.astro';
-import PostCard from '@/components/PostCard.astro';
+import QuantumDust from '@/components/QuantumDust.astro';
 import { getPublishedPostMetas } from '@/lib/posts';
-import { SITE } from '@/lib/site';
+import { SITE, OSS_RECORDS } from '@/lib/site';
 
 const posts = await getPublishedPostMetas();
-const articleCount = posts.filter((p) => p.kind === 'article').length;
-const noteCount = posts.filter((p) => p.kind === 'note').length;
-
-const filterOptions = [
-  { value: 'all', label: '全部', count: posts.length },
-  { value: 'article', label: '长文', count: articleCount },
-  { value: 'note', label: '短文', count: noteCount },
-];
+const hasArticles = posts.some(post => post.slug !== 'typography-and-syntax-spec');
 ---
 
 <BaseLayout>
@@ -21,6 +13,7 @@ const filterOptions = [
     <div class="hero-card glass-panel">
       <div class="hero-media" aria-hidden="true">
         <img src="/images/els-qant-banner.jpg" alt="" loading="eager" decoding="async" />
+        <QuantumDust />
         <div class="hero-scrim"></div>
       </div>
 
@@ -31,46 +24,49 @@ const filterOptions = [
         </div>
 
         <h1 class="hero-title">{SITE.title}</h1>
-        <p class="hero-subtitle">AI Agent 工程实践与技术笔记</p>
+        <p class="hero-subtitle">AI Agent 工程笔记与开源实践</p>
 
         <div class="hero-actions">
-          <a class="glass-btn glass-btn-accent" href="/archive">浏览归档</a>
-          <button type="button" class="glass-btn" data-cmd-open>搜索文章</button>
-          <a class="glass-btn" href="/about">关于</a>
+          <a class="glass-btn glass-btn-accent" href={SITE.githubUrl}>GitHub ↗</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="container feed-wrap" aria-label="内容列表">
-    <div class="feed-bar">
-      <h2 class="section-heading">发布</h2>
-      <SegmentedFilter
-        options={filterOptions}
-        targetListId="post-list"
-        emptyId="post-empty"
-        ariaLabel="体裁筛选"
-      />
-    </div>
-
-    <div id="post-list" class="post-list">
-      {posts.map((post, idx) => (
-        <PostCard post={post} featured={idx === 0} />
+  <section class="container feed-wrap">
+    <h2>开源贡献</h2>
+    <div class="projects">
+      {OSS_RECORDS.slice(0, 2).map(item => (
+        <a class="project glass-panel glass-interactive" href={item.prUrl}>
+          <div class="project-meta">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="5" cy="4" r="2"/><circle cx="5" cy="16" r="2"/><circle cx="15" cy="14" r="2"/>
+              <path d="M5 6V14 M5 6C5 11 10 14 13 14"/>
+            </svg>
+            {item.name} <span>{item.prNumber} · {item.status}</span>
+            <span aria-hidden="true">↗</span>
+          </div>
+          <h3>{item.title}</h3>
+          <p>{item.summary}</p>
+        </a>
       ))}
     </div>
-
-    <div id="post-empty" class="empty-state glass-panel" hidden>
-      <p class="empty-title" data-empty-title>暂无短文</p>
-      <a
-        class="glass-btn"
-        href={`${SITE.issuesNewUrl}?labels=note`}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        通过 Issue 发布
-      </a>
-    </div>
   </section>
+
+  {posts.length > 0 && (
+    <section class="container feed-wrap">
+      <div class="feed-bar">
+        <h2>{hasArticles ? '最新文章' : '站点笔记'}</h2>
+        <a href="/archive">全部文章 →</a>
+      </div>
+      {posts.slice(0, 5).map(post => (
+        <a class="note" href={post.href}>
+          <strong>{post.title}</strong>
+          <span><time datetime={post.date.toISOString()}>{post.dateLabel}</time> · {post.readingLabel}</span>
+        </a>
+      ))}
+    </section>
+  )}
 </BaseLayout>
 
 <style>
@@ -81,9 +77,9 @@ const filterOptions = [
     position: relative;
     overflow: hidden;
     border-radius: var(--radius-xl);
-    min-height: 292px;
+    min-height: 272px;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     box-shadow:
       inset 0 1px 0 var(--glass-specular-top),
       inset 0 -1px 0 var(--glass-specular-bottom),
@@ -146,7 +142,7 @@ const filterOptions = [
     position: relative;
     z-index: 1;
     width: 100%;
-    padding: 2.5rem 2.6rem;
+    padding: 34px 40px;
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
@@ -171,7 +167,7 @@ const filterOptions = [
   .hero-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(2.15rem, 4.4vw, 3.25rem);
+    font-size: clamp(2.15rem, 4.4vw, 3rem);
     font-weight: 760;
     line-height: 1.1;
     letter-spacing: -0.03em;
@@ -191,77 +187,45 @@ const filterOptions = [
     margin-top: 0.9rem;
   }
 
-  .feed-wrap {
-    margin-top: 3.1rem;
-  }
-  .feed-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.35rem;
-  }
-  .section-heading {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 680;
-    letter-spacing: -0.02em;
-    color: var(--text-strong);
-  }
-  .post-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  .empty-state {
-    padding: 3.2rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    text-align: center;
-  }
-  .empty-state[hidden] {
-    display: none;
-  }
-  .empty-title {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 550;
-    color: var(--text-muted);
-  }
+  .feed-wrap { margin-top: 34px; }
+  h2 { font-size: 21px; margin: 0; line-height: 1.4; }
+  .feed-wrap a { text-decoration: none; color: var(--text-strong); }
+  .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 16px; }
+  .project { padding: 23px 26px; border-radius: 18px; }
+  .project-meta { display: flex; gap: 9px; align-items: center; color: var(--accent-strong); font-weight: 600; font-size: 15px; }
+  .project-meta span { font-size: 13px; color: var(--text-muted); font-weight: 400; }
+  .project-meta span:last-child { margin-left: auto; font-size: 18px; }
+  h3 { font-size: 20px; line-height: 1.45; margin: 13px 0 6px; }
+  .project p { font-size: 15px; color: var(--text-muted); margin: 0; }
+  .feed-bar, .note { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .feed-bar { margin-bottom: 14px; }
+  .feed-bar a, .note span { color: var(--text-muted); font-size: 14px; }
+  .note { border-top: 1px solid var(--glass-border); padding: 18px 0; overflow-wrap: anywhere; }
+  .feed-wrap a:hover, .project:hover h3 { color: var(--accent-strong); }
 
   @media (max-width: 720px) {
-    .hero-card {
-      min-height: 250px;
-    }
-    .hero-media img {
-      object-position: 68% 18%;
-    }
-    .hero-scrim {
-      background: linear-gradient(
-        180deg,
-        rgba(6, 9, 20, 0.25) 0%,
-        rgba(6, 9, 20, 0.72) 52%,
-        rgba(6, 9, 20, 0.95) 100%
-      );
-    }
+    .hero-wrap { padding-top: 14px; }
+    .hero-card { min-height: 213px; border-radius: 20px; }
+    .hero-media img { object-position: 0% 24%; }
+    .hero-scrim { background: linear-gradient(90deg, #060914f5 2%, #060914cc 48%, #0609140d 86%); }
     :global(:root[data-theme='light']) .hero-scrim {
-      background: linear-gradient(
-        180deg,
-        rgba(243, 246, 251, 0.16) 0%,
-        rgba(243, 246, 251, 0.78) 52%,
-        rgba(243, 246, 251, 0.97) 100%
-      );
+      background: linear-gradient(90deg, #f3f6fb 2%, #f3f6fbe6 48%, #f3f6fb22 85%);
     }
-    .hero-content {
-      padding: 1.6rem 1.35rem;
-    }
-    .feed-wrap {
-      margin-top: 2.25rem;
-    }
+    .hero-content { padding: 18px; gap: 9px; }
+    .hero-title { font-size: clamp(24px, 7.5vw, 32px); }
+    .hero-subtitle { font-size: 14px; color: var(--text); }
+    .hero-actions { margin-top: 8px; }
+    .projects { grid-template-columns: 1fr; gap: 12px; margin-top: 13px; }
+    .project { padding: 16px 18px; border-radius: 16px; }
+    h3 { font-size: 18px; margin: 8px 0 5px; }
+    .project p { font-size: 14px; }
+    .feed-wrap { margin-top: 24px; }
+    h2 { font-size: 19px; }
+    .feed-bar a, .note span { font-size: 13px; }
+    .note { padding: 14px 0; font-size: 15px; }
+  }
+  @media (max-width: 355px) {
+    .hero-media img { object-position: 27% 24%; }
+    .hero-subtitle { font-size: 13px; max-width: 10em; text-wrap: balance; }
   }
 </style>

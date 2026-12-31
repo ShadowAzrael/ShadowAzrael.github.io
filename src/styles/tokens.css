@@ -147,6 +147,7 @@ html {
 }
 
 body {
+  isolation: isolate;
   margin: 0;
   min-height: 100svh;
   background-color: var(--bg);
@@ -234,12 +235,14 @@ button {
 }
 
 .q-ring-a {
-  transform-origin: 82% 20%;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: qSpinSlow 62s linear infinite;
 }
 
 .q-ring-b {
-  transform-origin: 82% 20%;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: qSpinSlow 46s linear infinite reverse;
 }
 

@@ -4,6 +4,8 @@ export interface NavItem {
 }
 
 export interface OssRecord {
+  name: string;
+  title: string;
   repo: string;
   repoUrl: string;
   prNumber: string;
@@ -55,19 +57,23 @@ export const FOCUS_AREAS = [
 
 export const OSS_RECORDS: readonly OssRecord[] = [
   {
+    name: 'Dify',
+    title: '为 Dify 插件增加搜索来源配置',
     repo: 'langgenius/dify-official-plugins',
     repoUrl: 'https://github.com/langgenius/dify-official-plugins',
     prNumber: '#4435',
     prUrl: 'https://github.com/langgenius/dify-official-plugins/pull/4435',
-    summary: '为 openai_api_compatible 插件新增 OpenAI Responses API 的 Web Search 来源配置。',
+    summary: '在兼容 OpenAI 的插件中接入 Responses API 的 Web Search 来源选项。',
     status: '已合并',
   },
   {
+    name: 'Obelisk',
+    title: '优化 Agent 的首轮记忆召回',
     repo: 'tommy0103/obelisk',
     repoUrl: 'https://github.com/tommy0103/obelisk',
     prNumber: '#368',
     prUrl: 'https://github.com/tommy0103/obelisk/pull/368',
-    summary: '优化 Agent Skill 记忆召回策略，首轮跳过已知空记忆查询。',
+    summary: '在首轮对话中，如果已知没有可用记忆，就跳过这次检索。',
     status: '已合并',
   },
 ];
