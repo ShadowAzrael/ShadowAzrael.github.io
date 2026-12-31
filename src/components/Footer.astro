@@ -1,0 +1,79 @@
+---
+import { SITE } from '@/lib/site';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>{SITE.title}</span>
+      <span class="footer-sep">·</span>
+      <span class="footer-unit">{SITE.subtitle}</span>
+    </div>
+
+    <div class="footer-links">
+      <a href="/archive">归档</a>
+      <a href="/about">关于</a>
+      <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <span class="footer-year">© {year}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 5rem;
+    padding: 2rem 0 2.6rem;
+    border-top: 1px solid var(--border);
+  }
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .footer-dot {
+    width: 0.48rem;
+    height: 0.48rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 65%, transparent);
+  }
+  .footer-sep {
+    color: var(--text-subtle);
+  }
+  .footer-unit {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .footer-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .footer-links a {
+    color: var(--text-muted);
+    transition: color 160ms var(--ease-spring);
+  }
+  .footer-links a:hover {
+    color: var(--accent-strong);
+  }
+  .footer-year {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-subtle);
+  }
+</style>

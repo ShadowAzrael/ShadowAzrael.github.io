@@ -1,0 +1,44 @@
+---
+interface FilterOption {
+  value: string;
+  label: string;
+  count: number;
+}
+
+interface Props {
+  options: FilterOption[];
+  targetListId: string;
+  emptyId: string;
+  ariaLabel?: string;
+}
+
+const {
+  options,
+  targetListId,
+  emptyId,
+  ariaLabel = '内容筛选',
+} = Astro.props;
+---
+
+<div
+  class="segmented"
+  role="tablist"
+  aria-label={ariaLabel}
+  data-segmented
+  data-target-list={targetListId}
+  data-empty-id={emptyId}
+>
+  <span class="segmented-thumb" aria-hidden="true"></span>
+  {options.map((opt, idx) => (
+    <button
+      type="button"
+      class="segmented-btn"
+      role="tab"
+      aria-selected={idx === 0 ? 'true' : 'false'}
+      data-filter-value={opt.value}
+    >
+      <span>{opt.label}</span>
+      <span class="segmented-count">{opt.count}</span>
+    </button>
+  ))}
+</div>

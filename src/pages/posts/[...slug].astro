@@ -1,0 +1,252 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Toc from '@/components/Toc.astro';
+import { getPublishedPosts, toPostMeta, type PostEntry } from '@/lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id.replace(/\.md$/, '') },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const meta = toPostMeta(post);
+const { Content, headings } = await render(post);
+const hasToc = headings.some((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout title={meta.title} description={meta.summary} ogType="article">
+  <div class="reading-progress" aria-hidden="true">
+    <div id="reading-progress-fill" class="reading-progress-fill"></div>
+  </div>
+
+  <div class:list={['container article-layout', { 'has-toc': hasToc }]}>
+    <article class="article-sheet" data-article-body>
+      <header class="article-header">
+        <a class="back-link" href="/">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M10 3.5L5.5 8l4.5 4.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>返回首页</span>
+        </a>
+
+        <h1 class="article-title">{meta.title}</h1>
+
+        <div class="article-meta">
+          <span class:list={['kind-pill', `kind-${meta.kind}`]}>{meta.kindLabel}</span>
+          <time datetime={meta.date.toISOString()}>{meta.dateLabel}</time>
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <span>{meta.wordCount.toLocaleString('zh-CN')} 字</span>
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <span>{meta.readingLabel}</span>
+        </div>
+
+        {meta.tags.length > 0 && (
+          <div class="article-tags">
+            {meta.tags.map((tag) => (
+              <span class="tag-chip">#{tag}</span>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <footer class="article-footer">
+        <a class="glass-btn" href="/">返回首页</a>
+        <a class="glass-btn" href="/archive">浏览归档</a>
+      </footer>
+    </article>
+
+    {hasToc && <Toc headings={headings} />}
+  </div>
+
+  <button
+    type="button"
+    id="back-to-top"
+    class="glass-btn back-to-top"
+    data-visible="false"
+    aria-label="返回顶部"
+    title="返回顶部"
+  >
+    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M8 12.5V3.5M4 7.5l4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span>返回顶部</span>
+  </button>
+
+  <script>
+    import { initPostEnhancements } from '@/scripts/post-enhancements';
+
+    initPostEnhancements();
+  </script>
+</BaseLayout>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    z-index: 90;
+    pointer-events: none;
+    background: transparent;
+  }
+  .reading-progress-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--indigo), var(--accent), var(--accent-strong));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+    will-change: transform;
+  }
+
+  .article-layout {
+    padding-top: 1.8rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .article-layout.has-toc {
+    grid-template-columns: minmax(0, 1fr) 232px;
+  }
+  .article-sheet {
+    min-width: 0;
+    padding: 2.4rem 2.75rem;
+    border-radius: var(--radius-xl);
+    background: var(--surface-reading);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-specular-top),
+      inset 0 -1px 0 var(--glass-specular-bottom),
+      var(--glass-shadow);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+  }
+  .article-header {
+    padding-bottom: 1.65rem;
+    margin-bottom: 1.9rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: fit-content;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    transition: color 160ms var(--ease-spring), transform 160ms var(--ease-spring);
+  }
+  .back-link:hover {
+    color: var(--accent-strong);
+    transform: translateX(-2px);
+  }
+  .article-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.3vw, 2.35rem);
+    font-weight: 760;
+    line-height: 1.24;
+    letter-spacing: -0.025em;
+    color: var(--text-strong);
+  }
+  .article-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-dot {
+    color: var(--text-subtle);
+  }
+  .kind-pill {
+    padding: 0.14rem 0.54rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+  .kind-article {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  .kind-note {
+    background: var(--indigo-soft);
+    color: var(--indigo);
+  }
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .tag-chip {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    padding: 0.16rem 0.55rem;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    border: 1px solid var(--border);
+  }
+  .article-footer {
+    margin-top: 2.8rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .back-to-top {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 50;
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+    pointer-events: none;
+    box-shadow: var(--glass-shadow);
+    transition:
+      opacity 220ms var(--ease-spring),
+      transform 260ms var(--ease-jelly);
+  }
+  .back-to-top[data-visible='true'] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  @media (max-width: 1024px) {
+    .article-layout.has-toc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .article-sheet {
+      padding: 1.45rem 1.2rem;
+      border-radius: var(--radius-lg);
+    }
+    .back-to-top {
+      right: 1rem;
+      bottom: 1rem;
+    }
+  }
+</style>

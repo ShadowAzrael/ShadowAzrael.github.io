@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="gn" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#ecfdf5" />
+      <stop offset="40%" stop-color="#2dd4bf" />
+      <stop offset="82%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#042f2e" />
+    </radialGradient>
+    <linearGradient id="wing" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5c6bc0" />
+      <stop offset="50%" stop-color="#c26a74" />
+      <stop offset="100%" stop-color="#2dd4bf" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#060914" />
+  <path d="M24 30C15 20 10 14 7 9c9 6 15 12 20 20Z" fill="url(#wing)" opacity="0.92" />
+  <path d="M40 30c9-10 14-16 17-21-9 6-15 12-20 20Z" fill="url(#wing)" opacity="0.92" />
+  <path d="M24 36C15 44 10 50 7 55c9-6 15-12 20-19Z" fill="url(#wing)" opacity="0.72" />
+  <path d="M40 36c9 8 14 14 17 19-9-6-15-12-20-19Z" fill="url(#wing)" opacity="0.72" />
+  <circle cx="32" cy="32" r="13" fill="url(#gn)" stroke="#f1f5f9" stroke-width="1.5" />
+  <ellipse cx="28" cy="27" rx="4" ry="2.2" fill="#fff" opacity="0.65" transform="rotate(-28 28 27)" />
+</svg>

@@ -1,0 +1,95 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{items.length > 0 && (
+  <aside class="toc-rail" aria-label="目录">
+    <nav class="toc-card glass-surface">
+      <div class="toc-title">目录</div>
+      <ul class="toc-list">
+        {items.map((item) => (
+          <li class:list={['toc-item', `depth-${item.depth}`]}>
+            <a class="toc-link" href={`#${item.slug}`} data-toc-link={item.slug}>
+              {item.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </aside>
+)}
+
+<style>
+  .toc-rail {
+    position: sticky;
+    top: 5.25rem;
+    align-self: start;
+    max-height: calc(100svh - 6.5rem);
+  }
+  .toc-card {
+    border-radius: var(--radius-lg);
+    padding: 1rem 1rem 1.05rem;
+    max-height: calc(100svh - 6.5rem);
+    overflow-y: auto;
+  }
+  .toc-title {
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
+    padding: 0 0.55rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.55rem;
+  }
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+  }
+  .toc-item.depth-3 .toc-link {
+    padding-left: 1.2rem;
+    font-size: 0.81rem;
+  }
+  .toc-link {
+    display: block;
+    padding: 0.34rem 0.55rem;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    border-left: 2px solid transparent;
+    transition:
+      color 160ms var(--ease-spring),
+      background-color 160ms var(--ease-spring),
+      border-color 160ms var(--ease-spring);
+  }
+  .toc-link:hover {
+    color: var(--text-strong);
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+  .toc-link[data-active='true'] {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+  @media (max-width: 1024px) {
+    .toc-rail {
+      display: none;
+    }
+  }
+</style>

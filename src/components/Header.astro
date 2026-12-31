@@ -1,0 +1,84 @@
+---
+import { NAV_ITEMS, SITE } from '@/lib/site';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+function isActive(href: string, path: string): boolean {
+  if (href === '/') {
+    return path === '/' || path === '';
+  }
+  return path.startsWith(href);
+}
+---
+
+<header class="site-header" data-scrolled="false">
+  <nav class="nav-capsule" aria-label="主导航">
+    <a class="brand-link" href="/" aria-label={SITE.title}>
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-text">{SITE.title}</span>
+    </a>
+
+    <div class="nav-links">
+      {NAV_ITEMS.map((item) => (
+        <a
+          class="nav-link"
+          href={item.href}
+          aria-current={isActive(item.href, currentPath) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+
+    <div class="nav-actions">
+      <button
+        type="button"
+        class="glass-btn search-trigger"
+        data-cmd-open
+        aria-label="搜索（⌘K）"
+      >
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5" />
+          <path d="M10.5 10.5L13.75 13.75" stroke-linecap="round" />
+        </svg>
+        <span class="search-label">搜索</span>
+        <span class="kbd-hint" aria-hidden="true">⌘K</span>
+      </button>
+
+      <button
+        type="button"
+        class="glass-btn icon-btn"
+        data-theme-toggle
+        aria-label="切换深浅主题"
+        title="切换深浅主题"
+      >
+        <svg class="icon-sun" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.6" />
+          <path d="M10 2.4v2M10 15.6v2M2.4 10h2M15.6 10h2M4.6 4.6l1.4 1.4M14 14l1.4 1.4M15.4 4.6L14 6M6 14l-1.4 1.4" stroke-linecap="round" />
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<style>
+  :global(:root[data-theme='dark']) .icon-sun {
+    display: block;
+  }
+  :global(:root[data-theme='dark']) .icon-moon {
+    display: none;
+  }
+  :global(:root[data-theme='light']) .icon-sun {
+    display: none;
+  }
+  :global(:root[data-theme='light']) .icon-moon {
+    display: block;
+  }
+</style>

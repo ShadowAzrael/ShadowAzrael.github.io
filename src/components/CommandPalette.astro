@@ -1,0 +1,43 @@
+---
+---
+
+<div
+  id="cmd-backdrop"
+  class="cmd-backdrop"
+  data-open="false"
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-label="站内搜索"
+>
+  <div class="cmd-dialog">
+    <div class="cmd-input-row">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--text-muted); flex-shrink: 0;" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.5" />
+        <path d="M10.5 10.5L13.75 13.75" stroke-linecap="round" />
+      </svg>
+      <input
+        id="cmd-input"
+        class="cmd-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="搜索标题、标签或正文…"
+        aria-label="搜索关键词"
+        aria-controls="cmd-results"
+      />
+      <span class="kbd-hint" aria-hidden="true">Esc</span>
+    </div>
+
+    <div id="cmd-results" class="cmd-results" role="listbox" aria-label="搜索结果"></div>
+
+    <div class="cmd-footer">
+      <div class="cmd-footer-keys">
+        <span><kbd class="kbd-hint">↑↓</kbd> 选择</span>
+        <span><kbd class="kbd-hint">Enter</kbd> 打开</span>
+        <span><kbd class="kbd-hint">Esc</kbd> 关闭</span>
+      </div>
+      <span>站内检索</span>
+    </div>
+  </div>
+</div>

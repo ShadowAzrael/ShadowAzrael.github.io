@@ -1,0 +1,65 @@
+name: Publish Post from Issue
+
+on:
+  issues:
+    types:
+      - opened
+      - labeled
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  publish:
+    if: >-
+      github.event.issue.user.login == github.repository_owner &&
+      (contains(github.event.issue.labels.*.name, 'article') || contains(github.event.issue.labels.*.name, 'note'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate Markdown post from Issue
+        id: publish
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_LABELS_JSON: ${{ toJSON(github.event.issue.labels.*.name) }}
+          ISSUE_CREATED_AT: ${{ github.event.issue.created_at }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          SITE_URL: https://shadowazrael.github.io
+        run: node scripts/publish-from-issue.mjs
+
+      - name: Commit and push post
+        if: steps.publish.outputs.created == 'true'
+        env:
+          POST_PATH: ${{ steps.publish.outputs.file_path }}
+          POST_TITLE: ${{ github.event.issue.title }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "ShadowAzrael"
+          git config user.email "36561180+ShadowAzrael@users.noreply.github.com"
+          git add -- "$POST_PATH"
+          git commit -m "post: publish issue #${ISSUE_NUMBER}"
+          git push origin HEAD:main
+
+      - name: Comment and close issue
+        if: steps.publish.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          POST_URL: ${{ steps.publish.outputs.post_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "已发布：${POST_URL}"
+          gh issue close "$ISSUE_NUMBER" --repo "$REPO"
