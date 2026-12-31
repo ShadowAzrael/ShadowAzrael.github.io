@@ -30,7 +30,7 @@ function stripMarkdown(raw: string): string {
   return raw
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`[^`]*`/g, ' ')
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/!\[([^\n]*?)\]\([^)\s]+\)/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^\s*>\s*\[!(?:note|tip|warning|caution|important)\]\s*/gim, '')
     .replace(/^#{1,6}\s+/gm, '')
